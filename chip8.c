@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <stdint.h> //this header provides fixed length integers like 8, 16 bits , etc...
 #include <string.h> //for memset()
 
@@ -8,6 +9,7 @@
 #define KEY_COUNT 16
 #define DISPLAY_WIDTH 64
 #define DISPLAY_HEIGHT 32
+#define P_C 0x200 //512 
 
 /*
    How fonts work....
@@ -78,22 +80,77 @@ struct chip8{
 void chip8_init(struct chip8 *c){
    memset(c, 0, sizeof(*c)); //set value starting from first address c points to  till size of the struct c is pointer of....
 
-   c -> pc = 0x200;    //assume that first 512 bytes are reserved by the interpreter
+   c -> pc = P_C;    //assume that first 512 bytes are reserved by the interpreter
 
    
    //loading the fonset into RAM, the first 80 bytes for simplicity
    memcpy(&c -> RAM[0], &fontset, sizeof(fontset)); //copy every thing starting from the first adddress of fontset till the size of fontset to, in struct whose address is being point by c, at the very first address of RAM array
 }
 
+int load_ROM(char filepath[], struct chip8 *c){
+   uint8_t ROM_BUFFER[RAM_SIZE - P_C];  
+   memset(ROM_BUFFER, 0, sizeof(ROM_BUFFER));
 
-int main(){
+   FILE* fptr = fopen(filepath, "rb");
+   if (fptr == NULL){
+      printf("\nFailed to open the file");
+      return -1;
+   }
+   else{
+      fseek(fptr, 0, SEEK_END);  //set the file ptr to the end of file
+      long int file_size = ftell(fptr);  //how far is the ptr from start? i.e. the size of the file
+      // using long int just in  case the value is too large for int
+
+      if (file_size > (RAM_SIZE-P_C)){  //file size must be less than the size available after the reserved addresses for the interpreter
+         printf("\nfile too large!");
+         return -1;
+      }
+      else{
+         fseek(fptr, 0, SEEK_SET);        //set the pointer to start of file
+         int result = fread(ROM_BUFFER, file_size, 1, fptr); //read to rom buffer, the
+         if (result <= 0){
+            printf("\nEmpty file or Error reading from the file "); 
+            return -1;
+         }
+         printf("\nPrinting the buffer....\n");
+         for (int i = 0; i < file_size; i+=2){
+            
+            printf("\naddresses %d to %d : %02X %02X", i , i+1, ROM_BUFFER[i], ROM_BUFFER[i+1]); //printing the buffer for temperorary purpose
+            
+         }
+         memcpy(&c -> RAM[P_C], &ROM_BUFFER[0], sizeof(ROM_BUFFER)); //same as fontset loading except this time it starts at byte 512
+         printf("\nROM Loaded!");      
+         printf("\nPrinting RAM from address 512\n");
+          for (int i = 512; i < 612; i+=4){
+            printf("\naddresses %d to %d : %02X %02X %02X %02X", i, i+3, c -> RAM[i], c -> RAM[i+1], c -> RAM[i+2], c -> RAM[i+3]); //printing the RAM for temperorary purpose
+            
+         }
+
+      }
+   }
+   fclose(fptr);
+   return 0;
+}
+
+
+int main(int argc, char* argv[]){
    struct chip8 c;
    chip8_init(&c);
 
-   printf("Program Counter = %x", c.pc);
+   printf("\nProgram Counter = %x", c.pc);
    printf("\nFont of loaded in RAM :- ");
    for (int i = 0; i < 5; i++){
-      printf ("%x ", c.RAM[i]);
+      printf("%X ", c.RAM[i]);
+   }
+   for(int i = 0; i < argc; i++){ // testing how file path is passed through the arguements
+      printf("\narguements passed = %s", argv[i]);
+
+   }
+   if (argc != 2){
+      printf("\nInvalid number of arguments");
+   }
+   else{
+      load_ROM(argv[1], &c);
    }
 
    return 0;

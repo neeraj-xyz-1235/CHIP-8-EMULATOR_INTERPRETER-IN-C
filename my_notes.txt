@@ -43,4 +43,5 @@ How fonts work....
 
    16*5 array representing 0-9 and a-f
 
-   
+like java c can also take cmd arguements
+you can take two arguements argc = the count of arguments and argv = the array of arguements
