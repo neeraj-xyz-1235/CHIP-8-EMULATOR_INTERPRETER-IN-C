@@ -1,0 +1,43 @@
+the chip has
+
+ram = 4096 bytes
+registers = 16 of them each of 1 byte. needed to store instruction flags (?)
+index register = 1 * 2 bytes
+program counter = 2 bytes points at current instruction in mem
+stack = 16 * 2 bytes used to call functions and return values 
+stack pointer = 1 byte 
+delay timer = 1 byte
+sound timer = 1 byte if not zero play beeping sound
+display = 64 * 32 each 1 byte
+keys = 16 * 1 byte
+
+why program counter?
+to assume that first 512 bytes are reserved by the interpreter
+
+
+How fonts work....
+   assume 5 bytes written in a column
+   you take the top bits (first 4) of each byte and visualize your number in a 5*4 format 
+   so number 0 will look like this
+   1111 0000
+   1001 0000
+   1001 0000
+   1001 0000
+   1111 0000
+
+   bits set to 1 will be the outline 
+   the bottom bits (last 4) of each byte shall be ignored 
+   you can technically draw 8*5 font but 4*5 is standard used assumed by the games
+   
+   so once you have a bits representation, you convert the bytes into hex
+   so it will become  
+   1111 0000 = f0
+   1001 0000 = 90
+   1001 0000 = 90
+   1001 0000 = 90
+   1111 0000 = f0
+
+   so the font now can be represented in an array 
+   zero_font = {0xf0, 0x90, 0x90, 0x90, 0xf0}
+   and you can then add it to fonset (array of font arrays)
+   
