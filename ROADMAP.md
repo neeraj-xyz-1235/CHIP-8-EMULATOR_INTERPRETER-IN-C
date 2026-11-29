@@ -19,6 +19,10 @@ Rules:
 Reference : Cowgod's CHIP-8 Technical Reference, Langhoff's guide, Timendus `chip8-test-suite` ROMs.
 
 - [ ] **M1: Machine state + ROM loading.** (also: hex-dump the ROM once to see the bytes) 4KB RAM, V0-VF, I, PC, stack + SP, 2 timers, 64x32 display buffer, 16 keys. Load font sprites, load ROM at `0x200`. Learn: `struct`, `fopen`/`fread`, bounds check, `uint8_t`
+  - [x] `struct chip8` (done)
+  - [x] init: zero the struct, `pc = 0x200`, copy font into RAM (done, tested)
+  - [ ] load a ROM file into RAM at `0x200` (with a size check)
+  - [ ] hex-dump the loaded ROM once to see the bytes
 - [ ] **M2: Fetch/decode/execute loop.** Read 2-byte opcode, advance PC, split into nibbles. Opcodes: `00E0`, `1NNN`, `6XNN`, `7XNN`, `ANNN`. Print every opcode as you execute it. Learn: `<<`, `|`, `&`, `>>`, `switch`
 - [ ] **M3: Display.** `DXYN` (XOR drawing, VF collision), render with SDL2. Check: IBM logo test ROM shows up
 - [ ] **M4: Remaining opcodes.** Subroutines, conditionals, `8XYn` arithmetic/bitwise, memory ops, BCD. Test ROMs after each group

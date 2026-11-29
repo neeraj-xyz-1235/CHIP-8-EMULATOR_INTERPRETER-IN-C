@@ -40,4 +40,7 @@ How fonts work....
    so the font now can be represented in an array 
    zero_font = {0xf0, 0x90, 0x90, 0x90, 0xf0}
    and you can then add it to fonset (array of font arrays)
+
+   16*5 array representing 0-9 and a-f
+
    
