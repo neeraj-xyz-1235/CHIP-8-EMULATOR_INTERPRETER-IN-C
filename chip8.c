@@ -44,7 +44,7 @@
    https://github.com/eshyong/Chip-8-Emulator/blob/master/chip8.c
    */
    const uint8_t fontset[16][5] = {            
-      {0xF0, 0x90, 0x90, 0x90, 0xF0},     //0
+      {0xF0, 0x90, 0x90, 0x90, 0xF0},     // 0
       {0x20, 0x60, 0x20, 0x20, 0x70},     // 1
 	   {0xF0, 0x10, 0xF0, 0x80, 0xF0},		// 2
 	   {0xF0, 0x10, 0xF0, 0x10, 0xF0},		// 3
@@ -132,10 +132,238 @@ int load_ROM(char filepath[], struct chip8 *c){
    return 0;
 }
 
+uint16_t fetch(struct chip8 *c){
+   
+   if (c -> pc > RAM_SIZE - 2){
+      printf("\nProgram counter exceeds the ram limit....!"); //dont let pc exceed and cause array out of bounds
+      return 0x000;
+   }
+
+   /* lets take 0xA22A at 0x130 and 0x131 as example. 
+      because the ram stores only on byte per memory address, the opcode will be split into to 2 parts
+      A2 will occupy the 0x130 place in RAM
+      2A will occupy the 0x131 place in RAM
+   */
+ 
+   uint16_t opcode = c -> RAM[c -> pc] << 8; //fetch the first half and add 8 extra bits by shifting the number to left
+   // so it becomes 0xA200 instead of 0x00A2
+
+   opcode = opcode | c -> RAM[c -> pc+1];  //fetch second half which is at the next place in RAM
+   //and run OR bit operation with it so that in bottom byte, where in 0x2A is one, the bit becomes one or else it remains zero
+   // because in OR 0 | 0 = 0 and 0 | 1 = 1 and 1 | 1 = 1
+
+   c -> pc = c -> pc+2; //advance the program counter by 2 so it is pointing at top byte of the next opcode
+   
+   return opcode;
+}
+
+int execute(uint16_t opcode, struct chip8 *c){
+
+   //spliting the opcode 
+
+   printf("\nOpcode :- %04X", opcode);
+
+   uint8_t fn = opcode >> 12; //shift bits 12 place to right and fill now empty spaces  with 0
+   uint8_t x = (opcode & 0x0F00) >> 8;
+   uint8_t y = (opcode & 0x00F0) >> 4;
+   uint8_t N = (opcode & 0x000F) ;
+   uint8_t NN = (opcode & 0x00FF) ;
+   uint16_t NNN = (opcode & 0x0FFF) ; // cant fit in uint8_t
+
+   //keeping the cases empty if dont have anything
+   switch (fn)
+   {
+   case 0x0:
+      switch (opcode){ //only two possible opcodes (ignoring 0nnn, appearently it hands over control form chip-8 interpreter to native code )
+         case 0x00E0:
+            break;
+         case 0x00EE:
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         default:
+            printf("\nINVALID OPCODE :- %04X", opcode);
+            return -1;
+         break;
+      }
+      break;
+   case 0x1:
+         printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0x2:
+
+      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0x3:
+
+      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0x4:
+
+      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0x5:
+      switch (N){
+            case 0x0:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            default:
+              printf("\nINVALID OPCODE :- %04X", opcode);
+              return -1;
+            break;
+         }
+      break;
+   case 0x6:
+         printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0x7:
+         printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0x8:
+      switch (N){
+            case 0x0:
+            
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            case 0x1:
+            
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            case 0x2:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            case 0x3:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            case 0x4:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            case 0x5:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            case 0x6:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            case 0x7:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            case 0xE:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            default:
+              printf("\nINVALID OPCODE :- %04X", opcode);
+              return -1;
+            break;
+         }
+      break;
+   case 0x9:
+         switch (N){
+            case 0x0:
+
+               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+            default:
+              printf("\nINVALID OPCODE :- %04X", opcode);
+              return -1;
+            break;
+         }
+      break;
+   case 0xA:
+         printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0xB:
+
+      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0xC:
+
+      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0xD:
+
+      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      break;
+   case 0xE:
+         switch (NN){
+         case 0x9E:
+            /* code */
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0xA1:
+
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         default:
+            printf("\nINVALID OPCODE :- %04X", opcode);
+            return -1;
+            break;
+         }
+      break;
+   case 0xF:
+         switch (NN){
+         case 0x07:
+            /* code */
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0x0A:
+
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0x15:
+            
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0x18:
+
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0x1E:
+
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0x29:
+
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0x33:
+            
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0x55:
+            
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         case 0x65:
+            
+            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            break;
+         default:
+            printf("\nINVALID OPCODE :- %04X", opcode);
+            return -1;
+            break;
+         }
+      break;
+   
+   default:
+   printf("\nINVALID OPCODE :- %04X", opcode);
+            return -1;
+      break;
+   }
+   return 0;
+}
+
 
 int main(int argc, char* argv[]){
    struct chip8 c;
    chip8_init(&c);
+   uint16_t opcode = 0;
 
    printf("\nProgram Counter = %x", c.pc);
    printf("\nFont of loaded in RAM :- ");
@@ -151,6 +379,18 @@ int main(int argc, char* argv[]){
    }
    else{
       load_ROM(argv[1], &c);
+
+      opcode = fetch(&c);
+
+      printf("\nFirst fetch :- %X", opcode);
+
+      opcode = fetch(&c);
+      
+      printf("\nSecond fetch :- %X", opcode);
+
+      opcode = fetch(&c);
+      
+      printf("\nThird fetch :- %X", opcode);
    }
 
    return 0;
