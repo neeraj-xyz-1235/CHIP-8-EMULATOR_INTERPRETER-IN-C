@@ -66,7 +66,7 @@
 struct chip8{
    uint8_t RAM[RAM_SIZE];   // 4 kb of ram
    uint8_t V[REGISTER_COUNT];   //16 general purpose registers... i have no idea how it works rn
-   uint16_t I; //index register probably points to registers...
+   uint16_t I; //index register
 
    uint16_t pc;     //program counter 
    uint16_t stack[STACK_SIZE]; //stack for function calling and value return
@@ -154,6 +154,8 @@ uint16_t fetch(struct chip8 *c){
 
    c -> pc = c -> pc+2; //advance the program counter by 2 so it is pointing at top byte of the next opcode
    
+   //here...
+
    return opcode;
 }
 
@@ -175,7 +177,9 @@ int execute(uint16_t opcode, struct chip8 *c){
    {
    case 0x0:
       switch (opcode){ //only two possible opcodes (ignoring 0nnn, appearently it hands over control form chip-8 interpreter to native code )
-         case 0x00E0:
+         case 0x00E0:   //clear screen
+            memset(&c -> display[0][0] , 0, sizeof(c -> display));
+            printf("\nScreen cleared...");
             break;
          case 0x00EE:
             printf("\nNOT IMPLEMENTED :- %04X", opcode);
@@ -214,7 +218,8 @@ int execute(uint16_t opcode, struct chip8 *c){
          }
       break;
    case 0x6:
-         printf("\nNOT IMPLEMENTED :- %04X", opcode);
+         c -> V[x] = NN;
+         printf("\nRegister[%d] = %d", x, c->V[x]);
       break;
    case 0x7:
          printf("\nNOT IMPLEMENTED :- %04X", opcode);
@@ -276,7 +281,8 @@ int execute(uint16_t opcode, struct chip8 *c){
          }
       break;
    case 0xA:
-         printf("\nNOT IMPLEMENTED :- %04X", opcode);
+         c->I = NNN;
+         printf("\nIndex ptr is now  :- %d" , c->I );
       break;
    case 0xB:
 
@@ -286,9 +292,14 @@ int execute(uint16_t opcode, struct chip8 *c){
 
       printf("\nNOT IMPLEMENTED :- %04X", opcode);
       break;
-   case 0xD:
-
-      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+   case 0xD:      //draw sprite of 8*N width starting at V[x] and v[y]
+      c -> V[15] = 0; //setting v[0xf] = to zero as it is used to check is the draw sprite is ereasing a pixel..
+         for(int i = 0; i < N; i++){
+            for(int j = 0; j < 8; j++){
+               c->display[c-> V[x+i]][c -> V[y+j]] = (c -> RAM[i+N] << 8) ^ 1;
+            }
+         }
+      printf("");
       break;
    case 0xE:
          switch (NN){
@@ -359,7 +370,18 @@ int execute(uint16_t opcode, struct chip8 *c){
    return 0;
 }
 
-
+void display(struct chip8 *c){
+   for (int i = 0; i < DISPLAY_HEIGHT; i++){
+      for(int j = 0; j < DISPLAY_WIDTH; j++){
+         if(c -> display[i][j] == 0){
+            printf("* ");
+         }
+         else{
+            
+         }
+      }
+   }
+}
 int main(int argc, char* argv[]){
    struct chip8 c;
    chip8_init(&c);
@@ -380,17 +402,20 @@ int main(int argc, char* argv[]){
    else{
       load_ROM(argv[1], &c);
 
-      opcode = fetch(&c);
+      printf("\n\nv[0] = %04X  ", c.V[0]);
+      c.display[2][3] = 1;
+      printf("\n\n display [2][3] = %d", c.display[2][3]);
+      for (int i = 0; i < 20; i++){
+         printf("\nfetch no. = %d", i+1);
+         opcode = fetch(&c);
+         if(execute(opcode, &c) == -1){
+            break;
+         }
 
-      printf("\nFirst fetch :- %X", opcode);
+      }
+      printf("\n\nv[0] = %04X  ", c.V[0]);
+      printf("\n\n display [2][3] = %d", c.display[2][3]);
 
-      opcode = fetch(&c);
-      
-      printf("\nSecond fetch :- %X", opcode);
-
-      opcode = fetch(&c);
-      
-      printf("\nThird fetch :- %X", opcode);
    }
 
    return 0;

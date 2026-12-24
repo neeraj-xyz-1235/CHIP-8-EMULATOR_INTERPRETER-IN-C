@@ -23,14 +23,20 @@ Reference : Cowgod's CHIP-8 Technical Reference, Langhoff's guide, Timendus `chi
   - [x] init: zero the struct, `pc = 0x200`, copy font into RAM (done, tested)
   - [x] load a ROM file into RAM at `0x200` (with a size check) (done, tested on IBM Logo)
   - [x] hex-dump the loaded ROM once to see the bytes (done)
-- [ ] **M2: Fetch/decode/execute loop.** Read 2-byte opcode, advance PC, split into nibbles. Opcodes: `00E0`, `1NNN`, `6XNN`, `7XNN`, `ANNN`. Print every opcode as you execute it. Learn: `<<`, `|`, `&`, `>>`, `switch`
-  - [ ] On paper first: mask + shift to get the first nibble, `X`, `Y`, `N`, `NN`, `NNN` out of an opcode (e.g. `0x6A1F`)
-  - [ ] fetch: combine the 2 bytes at `pc` into one 16-bit opcode (high byte first)
-  - [ ] advance `pc` by 2 (decide when, since jumps overwrite it)
-  - [ ] decode: split the opcode into its fields
-  - [ ] execute: `switch` on the first nibble for `00E0`, `1NNN`, `6XNN`, `7XNN`, `ANNN`
-  - [ ] print each opcode as it runs; run it on the IBM Logo ROM (expect `00E0`, `A22A`, `600C`, `6108`, `D01F`)
-- [ ] **M3: Display.** `DXYN` (XOR drawing, VF collision), render in the terminal (`.` and `*`/`O`, 2 chars per pixel; ANSI cursor-home to avoid flicker). SDL is optional, decide at M5 when input matters. Check: IBM logo test ROM shows up
+- [ ] **M2: Fetch/decode/execute loop.** Read 2-byte opcode, advance PC, split into nibbles. Opcodes: `00E0`, `1nnn`, `6xnn`, `7xnn`, `Annn`. Print every opcode as you execute it. Learn: `<<`, `|`, `&`, `>>`, `switch`
+  - [x] On paper first: mask + shift for first nibble, `x`, `y`, `n`, `nn`, `nnn` (`fetch_code_practice.c`)
+  - [x] fetch: combine the 2 bytes at `pc` into one 16-bit opcode (high byte first), with a bounds guard
+  - [x] advance `pc` by 2 inside fetch, before execute (so jumps aren't undone)
+  - [x] decode: split the opcode into its fields
+  - [x] execute: full `switch` skeleton (all groups, placeholders print "NOT IMPLEMENTED")
+  - [x] `00E0`, `Annn`, `6xnn` written and verified on IBM Logo (I = 554, V0 = 12, V1 = 8, screen cleared)
+  - [ ] `7xnn`, `1nnn` written; IBM Logo only reaches them after `D01F`
+  - [x] main loop: fetch then execute, capped at 20 cycles
+- [ ] **M3: Display.** `Dxyn` (XOR drawing, VF collision), render in the terminal (`.` and `*`/`O`, 2 chars per pixel; ANSI cursor-home to avoid flicker). SDL is optional, decide at M5 when input matters. Check: IBM logo test ROM shows up
+  - [x] Concepts: `x`/`y` are register numbers (draw at `V[x]`, `V[y]`); one sprite byte = one row of 8 pixels, leftmost bit = leftmost pixel; XOR (1 XOR 1 erases); `VF = 0` at start, `1` if any pixel erased
+  - [ ] Write `Dxyn`. Open question: `memcpy` can't spread one byte across 8 pixel cells, so how do you read each bit of a sprite byte?
+  - [ ] Print `display` as text after the loop and see the IBM logo
+  - [ ] Later: what happens when a sprite goes past the screen edge (wrap the start position, clip the rest)
 - [ ] **M4: Remaining opcodes.** Subroutines, conditionals, `8XYn` arithmetic/bitwise, memory ops, BCD. Test ROMs after each group
 - [ ] **M5: Input and timers.** Keypad mapping, 60Hz timers separate from CPU speed (~500-700 instr/sec). Play Pong
 - [ ] **M6: Polish.** Debugger view (registers, current opcode), pause/step, ROM loader, speed control, quirks, README with GIF
