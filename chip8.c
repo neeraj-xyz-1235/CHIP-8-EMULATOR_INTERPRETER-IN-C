@@ -73,7 +73,7 @@ struct chip8{
    uint8_t sp; //stack pointer
    uint8_t dt; //delay_timer
    uint8_t st; //sound timer
-   uint8_t display[DISPLAY_WIDTH][DISPLAY_HEIGHT]; //grid representing each pixel on display
+   uint8_t display[DISPLAY_HEIGHT][DISPLAY_WIDTH]; //grid representing each pixel on display
    uint8_t keys[KEY_COUNT]; // keypad keys
 }; 
 
@@ -158,6 +158,24 @@ uint16_t fetch(struct chip8 *c){
 
    return opcode;
 }
+void display(struct chip8 *c){
+
+   printf("\nGrid:-\n\n");
+   for (int i = 0; i < DISPLAY_HEIGHT; i++){
+      for(int j = 0; j < DISPLAY_WIDTH; j++){
+         if(c -> display[i][j] == 1){
+            printf("0 ");
+         }
+         else if(c -> display[i][j] == 0){
+            printf(". ");
+         }
+         else{
+            printf("[]");
+         }
+      }
+      printf("\n");
+   }
+}
 
 int execute(uint16_t opcode, struct chip8 *c){
 
@@ -191,7 +209,8 @@ int execute(uint16_t opcode, struct chip8 *c){
       }
       break;
    case 0x1:
-         printf("\nNOT IMPLEMENTED :- %04X", opcode);
+         c -> pc = NNN;
+         printf("\npc now = %d", NNN);
       break;
    case 0x2:
 
@@ -222,7 +241,8 @@ int execute(uint16_t opcode, struct chip8 *c){
          printf("\nRegister[%d] = %d", x, c->V[x]);
       break;
    case 0x7:
-         printf("\nNOT IMPLEMENTED :- %04X", opcode);
+         c -> V[x] = c -> V[x] + NN;
+         printf("\nv[%d] + %d = %d", x, NN, c -> V[x]); 
       break;
    case 0x8:
       switch (N){
@@ -294,12 +314,19 @@ int execute(uint16_t opcode, struct chip8 *c){
       break;
    case 0xD:      //draw sprite of 8*N width starting at V[x] and v[y]
       c -> V[15] = 0; //setting v[0xf] = to zero as it is used to check is the draw sprite is ereasing a pixel..
-         for(int i = 0; i < N; i++){
-            for(int j = 0; j < 8; j++){
-               c->display[c-> V[x+i]][c -> V[y+j]] = (c -> RAM[i+N] << 8) ^ 1;
+         for(int i = 0; i < N; i++){   //for every row i.e y pos
+            for(int j = 0; j < 8; j++){ // for every col i.e. x pos
+               if((c->display[c-> V[y]+i][c -> V[x]+j] == 1) &  (((c -> RAM[c -> I + i] >> (7 - j)) & 1) == 1)){ // if display[x+i][y+j] ==1 and the bit at position is also 1
+                  c -> V[15] = 1; // raise the isereased flag
+               }
+
+               c->display[c-> V[y]+i][c -> V[x]+j] = c->display[c-> V[y]+i][c -> V[x]+j] ^ ((c -> RAM[c -> I + i] >> (7 - j)) & 1); //to the pixel = the bit xor current pixel value
+               
             }
          }
-      printf("");
+
+      printf("\n\ndisplaying....");
+      display(c);
       break;
    case 0xE:
          switch (NN){
@@ -370,18 +397,7 @@ int execute(uint16_t opcode, struct chip8 *c){
    return 0;
 }
 
-void display(struct chip8 *c){
-   for (int i = 0; i < DISPLAY_HEIGHT; i++){
-      for(int j = 0; j < DISPLAY_WIDTH; j++){
-         if(c -> display[i][j] == 0){
-            printf("* ");
-         }
-         else{
-            
-         }
-      }
-   }
-}
+
 int main(int argc, char* argv[]){
    struct chip8 c;
    chip8_init(&c);
@@ -403,9 +419,9 @@ int main(int argc, char* argv[]){
       load_ROM(argv[1], &c);
 
       printf("\n\nv[0] = %04X  ", c.V[0]);
-      c.display[2][3] = 1;
+      
       printf("\n\n display [2][3] = %d", c.display[2][3]);
-      for (int i = 0; i < 20; i++){
+      for (int i = 0; i < 50; i++){
          printf("\nfetch no. = %d", i+1);
          opcode = fetch(&c);
          if(execute(opcode, &c) == -1){

@@ -9,7 +9,7 @@ source :- https://chip8.gulrak.net/reference/opcodes/  ✓
 4xnn		skip next opcode if vX != NN (note: on platforms that have 4 byte opcodes, like F000 on XO-CHIP, this needs to skip four bytes)
 5xy0		skip next opcode if vX == vY (note: on platforms that have 4 byte opcodes, like F000 on XO-CHIP, this needs to skip four bytes)
 6xnn	✓	set vX to NN
-7xnn		add NN to vX
+7xnn	✓	add NN to vX
 8xy0		set vX to the value of vY
 8xy1		set vX to the result of bitwise vX OR vY [Quirk 5]
 8xy2		set vX to the result of bitwise vX AND vY [Quirk 5]
@@ -23,7 +23,7 @@ source :- https://chip8.gulrak.net/reference/opcodes/  ✓
 Annn	✓	set I to NNN
 Bnnn		jump to address NNN + v0
 Cxnn		set vx to a random value masked (bitwise AND) with NN
-Dxyn		draw 8xN pixel sprite at position vX, vY with data starting at the address in I, I is not changed [Quirk 7] [Quirk 8] [Quirk 9] [Quirk 10]
+Dxyn	✓	draw 8xN pixel sprite at position vX, vY with data starting at the address in I, I is not changed [Quirk 7] [Quirk 8] [Quirk 9] [Quirk 10]
 Ex9E		skip next opcode if key in the lower 4 bits of vX is pressed (note: on platforms that have 4 byte opcodes, like F000 on XO-CHIP, this needs to skip four bytes)
 ExA1		skip next opcode if key in the lower 4 bits of vX is not pressed (note: on platforms that have 4 byte opcodes, like F000 on XO-CHIP, this needs to skip four bytes)
 Fx07		set vX to the value of the delay timer
