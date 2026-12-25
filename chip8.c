@@ -178,7 +178,7 @@ void display(struct chip8 *c){
 }
 
 int execute(uint16_t opcode, struct chip8 *c){
-
+   int result;
    //spliting the opcode 
 
    printf("\nOpcode :- %04X", opcode);
@@ -200,7 +200,9 @@ int execute(uint16_t opcode, struct chip8 *c){
             printf("\nScreen cleared...");
             break;
          case 0x00EE:
-            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            c -> sp--;
+            c -> pc = c -> stack[c -> sp];
+            printf("\nReturning from subroutine to %d", NNN);
             break;
          default:
             printf("\nINVALID OPCODE :- %04X", opcode);
@@ -212,23 +214,41 @@ int execute(uint16_t opcode, struct chip8 *c){
          c -> pc = NNN;
          printf("\npc now = %d", NNN);
       break;
-   case 0x2:
-
-      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+   case 0x2: //go to subroutine
+         c -> stack[c -> sp] = c -> pc;
+         c -> sp++;
+         c -> pc = NNN;
+         printf("\nSubroutine called going to %d", NNN);
       break;
    case 0x3:
-
-      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      if(c -> V[x] == NN){
+         c -> pc = c -> pc + 2;
+         printf("\nskiping next opcode cause, v[%d] == %d...", x, NN);
+      }
+      else{
+         printf("\nNot skipping for 3Xnn");
+      }
       break;
    case 0x4:
 
-      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      if(c -> V[x] != NN){
+         c -> pc = c -> pc + 2;
+         printf("\nskiping next opcode cause, v[%d] != %d...", x, NN);
+      }
+      else{
+         printf("\nNot skipping for 4Xnn");
+      }
       break;
    case 0x5:
       switch (N){
             case 0x0:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            if(c -> V[x] == c -> V[y]){
+               c -> pc = c-> pc + 2;
+               printf("\nskiping next opcode cause, v[%d] == v[%d]...", x, y);
+            }
+            else{
+               printf("\nNot skipping for 5XY0");
+            }
             break;
             default:
               printf("\nINVALID OPCODE :- %04X", opcode);
@@ -247,40 +267,71 @@ int execute(uint16_t opcode, struct chip8 *c){
    case 0x8:
       switch (N){
             case 0x0:
-            
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
-            break;
+               c -> V[x] = c -> V[y];
+               printf("\nsetting value of V[%d] to V[%d]", x,y);
+               break;
             case 0x1:
-            
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            c -> V[x] = c -> V[x] | c -> V[y];
+            printf("\nsetting value of V[%d]= V[%d] | V[%d]", x,x,y);
             break;
             case 0x2:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            c -> V[x] = c -> V[x] & c -> V[y];
+            printf("\nsetting value of V[%d]= V[%d] & V[%d]", x,x,y);
             break;
             case 0x3:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            c -> V[x] = c -> V[x] ^ c -> V[y];
+            printf("\nsetting value of V[%d]= V[%d] ^ V[%d]", x,x,y);
             break;
             case 0x4:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+               
+               result = c -> V[x] + c -> V[y];
+               c -> V[x] = result;
+               printf("\n V[%d] = V[%d] + V[%d]", x,x,y);
+               if(result > 255){
+                  c -> V[0xF] = 1;
+                  printf("\noverflow flag raised");
+               }
+               else{
+                  c -> V[0xF] = 0;
+               }
             break;
             case 0x5:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+               
+               result = c -> V[x] - c -> V[y];
+               c -> V[x] = result;
+               printf("\n V[%d] = V[%d] - V[%d]", x,x,y);
+               if(result < 0){
+                  c -> V[0xF] = 0;
+                  printf("\n underflow flag lowered");
+               }
+               else{
+                  c -> V[0xF] = 1;
+               }
             break;
             case 0x6:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+               result  = c -> V[y] & 1 ;
+               c -> V[x] = c -> V[y] >> 1;
+               c -> V[0xF] = result;
+               
+               printf("\nShifted V[%d] by one bit to right and assigned to V[%d]", y,x);
             break;
             case 0x7:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+               result = c -> V[y] - c -> V[x] ;
+               c -> V[x] = result;
+               printf("\n V[%d] = V[%d] - V[%d]", x,x,y);
+               if(result < 0){
+                  c -> V[0xF] = 0;
+                  printf("\n underflow flag raised");
+               }
+               else{
+               c -> V[0xF] = 1;
+               }                        
             break;
             case 0xE:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+               result = (c -> V[y] >> 7) & 1;
+               c -> V[x] = c -> V[y] << 1;               
+               c -> V[0xF] = result;
+               printf("\nShifted V[%d] by one bit to left and assigned to V[%d]", y,x);
             break;
             default:
               printf("\nINVALID OPCODE :- %04X", opcode);
@@ -291,8 +342,13 @@ int execute(uint16_t opcode, struct chip8 *c){
    case 0x9:
          switch (N){
             case 0x0:
-
-               printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            if(c -> V[x] != c -> V[y]){
+               c -> pc = c-> pc + 2;
+               printf("skiping next opcode cause, v[%d] != v[%d]...", x, y);
+            }
+            else{
+               printf("\nNot skipping for 9xy0");
+            }
             break;
             default:
               printf("\nINVALID OPCODE :- %04X", opcode);
@@ -374,13 +430,19 @@ int execute(uint16_t opcode, struct chip8 *c){
             
             printf("\nNOT IMPLEMENTED :- %04X", opcode);
             break;
-         case 0x55:
-            
-            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+         case 0x55: //copy registers to memory
+               for(int i = 0; i <= x; i++){
+                  c -> RAM[c -> I+i] = c -> V[i];
+               }
+               c -> I += x+1;
+               printf("\nCopied register till v[%d] to RAM[%d]", x, c->I - x);
             break;
          case 0x65:
-            
-            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+               for(int i = 0; i <= x; i++){
+                  c -> V[i] = c -> RAM[c -> I+i]  ;
+               }
+               c -> I += x+1;
+               printf("\nCopied values to V from RAM[%d]", c->I - x);
             break;
          default:
             printf("\nINVALID OPCODE :- %04X", opcode);
@@ -421,7 +483,7 @@ int main(int argc, char* argv[]){
       printf("\n\nv[0] = %04X  ", c.V[0]);
       
       printf("\n\n display [2][3] = %d", c.display[2][3]);
-      for (int i = 0; i < 50; i++){
+      for (int i = 0; i < 500; i++){
          printf("\nfetch no. = %d", i+1);
          opcode = fetch(&c);
          if(execute(opcode, &c) == -1){

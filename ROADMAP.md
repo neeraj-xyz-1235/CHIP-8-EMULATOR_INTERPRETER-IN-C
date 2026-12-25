@@ -30,12 +30,12 @@ Reference : Cowgod's CHIP-8 Technical Reference, Langhoff's guide, Timendus `chi
   - [x] decode: split the opcode into its fields
   - [x] execute: full `switch` skeleton (all groups, placeholders print "NOT IMPLEMENTED")
   - [x] `00E0`, `Annn`, `6xnn` written and verified on IBM Logo (I = 554, V0 = 12, V1 = 8, screen cleared)
-  - [ ] `7xnn`, `1nnn` written; IBM Logo only reaches them after `D01F`
-  - [x] main loop: fetch then execute, capped at 20 cycles
+  - [x] `7xnn`, `1nnn` written; IBM Logo only reaches them after `D01F`
+  - [ ] main loop: fetch then execute, unlimited CPU cycle + 60Hz display (replace 20-cycle cap)
 - [ ] **M3: Display.** `Dxyn` (XOR drawing, VF collision), render in the terminal (`.` and `*`/`O`, 2 chars per pixel; ANSI cursor-home to avoid flicker). SDL is optional, decide at M5 when input matters. Check: IBM logo test ROM shows up
   - [x] Concepts: `x`/`y` are register numbers (draw at `V[x]`, `V[y]`); one sprite byte = one row of 8 pixels, leftmost bit = leftmost pixel; XOR (1 XOR 1 erases); `VF = 0` at start, `1` if any pixel erased
-  - [ ] Write `Dxyn`. Open question: `memcpy` can't spread one byte across 8 pixel cells, so how do you read each bit of a sprite byte?
-  - [ ] Print `display` as text after the loop and see the IBM logo
+  - [x] Write `Dxyn`. Open question: `memcpy` can't spread one byte across 8 pixel cells, so how do you read each bit of a sprite byte?
+  - [x] Print `display` as text after the loop and see the IBM logo
   - [ ] Later: what happens when a sprite goes past the screen edge (wrap the start position, clip the rest)
 - [ ] **M4: Remaining opcodes.** Subroutines, conditionals, `8XYn` arithmetic/bitwise, memory ops, BCD. Test ROMs after each group
 - [ ] **M5: Input and timers.** Keypad mapping, 60Hz timers separate from CPU speed (~500-700 instr/sec). Play Pong
