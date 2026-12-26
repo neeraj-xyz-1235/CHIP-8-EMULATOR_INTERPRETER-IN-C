@@ -45,3 +45,10 @@ How fonts work....
 
 like java c can also take cmd arguements
 you can take two arguements argc = the count of arguments and argv = the array of arguements
+
+https://wiki.libsdl.org/SDL3/Tutorials
+https://www.geeksforgeeks.org/c/sdl-library-in-c-c-with-examples/
+https://stackoverflow.com/questions/27385729/how-do-i-draw-a-rectangle-to-the-screen-in-sdl
+
+no sdl3....
+https://stackoverflow.com/questions/17167949/how-can-i-use-a-timer-in-c

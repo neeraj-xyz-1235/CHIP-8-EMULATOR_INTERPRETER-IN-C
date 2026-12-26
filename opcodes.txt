@@ -24,12 +24,12 @@ Annn	✓	set I to NNN
 Bnnn	✓	jump to address NNN + v0
 Cxnn	✓	set vx to a random value masked (bitwise AND) with NN
 Dxyn	✓	draw 8xN pixel sprite at position vX, vY with data starting at the address in I, I is not changed [Quirk 7] [Quirk 8] [Quirk 9] [Quirk 10]
-Ex9E		skip next opcode if key in the lower 4 bits of vX is pressed (note: on platforms that have 4 byte opcodes, like F000 on XO-CHIP, this needs to skip four bytes)
-ExA1		skip next opcode if key in the lower 4 bits of vX is not pressed (note: on platforms that have 4 byte opcodes, like F000 on XO-CHIP, this needs to skip four bytes)
-Fx07		set vX to the value of the delay timer
+Ex9E	✓	skip next opcode if key in the lower 4 bits of vX is pressed (note: on platforms that have 4 byte opcodes, like F000 on XO-CHIP, this needs to skip four bytes)
+ExA1	✓	skip next opcode if key in the lower 4 bits of vX is not pressed (note: on platforms that have 4 byte opcodes, like F000 on XO-CHIP, this needs to skip four bytes)
+Fx07	✓	set vX to the value of the delay timer
 Fx0A		wait for a key pressed and released and set vX to it, in megachip mode it also updates the screen like clear
-Fx15		set delay timer to vX
-Fx18		set sound timer to vX, sound is played as long as the sound timer reaches zero
+Fx15	✓	set delay timer to vX
+Fx18	✓	set sound timer to vX, sound is played as long as the sound timer reaches zero
 Fx1E	✓	add vX to I
 Fx29	✓	set I to the 5 line high hex sprite for the lowest nibble in vX
 Fx33	✓	write the value of vX as BCD value at the addresses I, I+1 and I+2
