@@ -179,6 +179,7 @@ void display(struct chip8 *c){
 
 int execute(uint16_t opcode, struct chip8 *c){
    int result;
+   uint8_t digit;
    //spliting the opcode 
 
    printf("\nOpcode :- %04X", opcode);
@@ -296,7 +297,6 @@ int execute(uint16_t opcode, struct chip8 *c){
                }
             break;
             case 0x5:
-               
                result = c -> V[x] - c -> V[y];
                c -> V[x] = result;
                printf("\n V[%d] = V[%d] - V[%d]", x,x,y);
@@ -419,16 +419,25 @@ int execute(uint16_t opcode, struct chip8 *c){
             printf("\nNOT IMPLEMENTED :- %04X", opcode);
             break;
          case 0x1E:
-
-            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            c -> I += c -> V[x];
+            printf("\nAdding V[%d] to I", x);
             break;
          case 0x29:
 
             printf("\nNOT IMPLEMENTED :- %04X", opcode);
             break;
          case 0x33:
-            
-            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            digit = 0;
+            int i = 2;
+            result = c -> V[x];
+            do{ 
+               c -> RAM[c -> I + i] = 0;
+               digit = result % 10;
+               c -> RAM[c -> I + i] = digit;
+               result = (int) result/10;
+               i--;
+            }while(i >= 0);
+            printf("\n wrote V[%d] to RAM[%d]", x, c-> I);
             break;
          case 0x55: //copy registers to memory
                for(int i = 0; i <= x; i++){
@@ -483,7 +492,7 @@ int main(int argc, char* argv[]){
       printf("\n\nv[0] = %04X  ", c.V[0]);
       
       printf("\n\n display [2][3] = %d", c.display[2][3]);
-      for (int i = 0; i < 500; i++){
+      for (int i = 0; i < 400; i++){
          printf("\nfetch no. = %d", i+1);
          opcode = fetch(&c);
          if(execute(opcode, &c) == -1){

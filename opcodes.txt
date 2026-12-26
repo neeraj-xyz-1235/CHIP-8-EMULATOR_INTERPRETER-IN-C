@@ -30,8 +30,8 @@ Fx07		set vX to the value of the delay timer
 Fx0A		wait for a key pressed and released and set vX to it, in megachip mode it also updates the screen like clear
 Fx15		set delay timer to vX
 Fx18		set sound timer to vX, sound is played as long as the sound timer reaches zero
-Fx1E		add vX to I
+Fx1E	✓	add vX to I
 Fx29		set I to the 5 line high hex sprite for the lowest nibble in vX
-Fx33		write the value of vX as BCD value at the addresses I, I+1 and I+2
+Fx33	✓	write the value of vX as BCD value at the addresses I, I+1 and I+2
 Fx55	✓	write the content of v0 to vX at the memory pointed to by I, I is incremented by X+1 [Quirk 12]
 Fx65	✓	read the bytes from memory pointed to by I into the registers v0 to vX, I is incremented by X+1 [Quirk 12]
