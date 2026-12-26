@@ -1,5 +1,6 @@
 #include <stdio.h>
-#include <stdlib.h>
+#include <stdlib.h> //for rand
+#include <time.h>
 #include <stdint.h> //this header provides fixed length integers like 8, 16 bits , etc...
 #include <string.h> //for memset()
 
@@ -361,12 +362,12 @@ int execute(uint16_t opcode, struct chip8 *c){
          printf("\nIndex ptr is now  :- %d" , c->I );
       break;
    case 0xB:
-
-      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      c-> pc = NNN + c -> V[0];
+      printf("\npc is now %d + v[0]", NNN);
       break;
    case 0xC:
-
-      printf("\nNOT IMPLEMENTED :- %04X", opcode);
+      c -> V[x] = (rand() & NN);
+      printf("V[%d] is now random & NN", x);
       break;
    case 0xD:      //draw sprite of 8*N width starting at V[x] and v[y]
       c -> V[15] = 0; //setting v[0xf] = to zero as it is used to check is the draw sprite is ereasing a pixel..
@@ -423,8 +424,9 @@ int execute(uint16_t opcode, struct chip8 *c){
             printf("\nAdding V[%d] to I", x);
             break;
          case 0x29:
-
-            printf("\nNOT IMPLEMENTED :- %04X", opcode);
+            result = (c -> V[x] & 0x0F);
+            c -> I = (result * 5);
+            printf("\nI now points to %d's font", result);
             break;
          case 0x33:
             digit = 0;
@@ -473,6 +475,7 @@ int main(int argc, char* argv[]){
    struct chip8 c;
    chip8_init(&c);
    uint16_t opcode = 0;
+   srand((unsigned int) time(NULL)); //generates random seed based on current time
 
    printf("\nProgram Counter = %x", c.pc);
    printf("\nFont of loaded in RAM :- ");
@@ -492,7 +495,7 @@ int main(int argc, char* argv[]){
       printf("\n\nv[0] = %04X  ", c.V[0]);
       
       printf("\n\n display [2][3] = %d", c.display[2][3]);
-      for (int i = 0; i < 400; i++){
+      for (int i = 0; i < 500; i++){
          printf("\nfetch no. = %d", i+1);
          opcode = fetch(&c);
          if(execute(opcode, &c) == -1){
